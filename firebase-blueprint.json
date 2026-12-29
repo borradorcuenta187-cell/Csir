@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "StadiumSave": {
+      "title": "StadiumSave",
+      "description": "User's persistent 3D stadium state, upgrades, economy, and league progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "stadiumName": { "type": "string", "description": "Custom or default stadium name." },
+        "clubName": { "type": "string", "description": "Club name displayed on banners." },
+        "budget": { "type": "integer", "description": "Available club funds in USD." },
+        "ticketPrice": { "type": "integer", "description": "Matchday ticket price." },
+        "fanHappiness": { "type": "integer", "description": "Supporter morale from 0 to 100." },
+        "leagueTier": { "type": "integer", "description": "Current division tier from 1 to 5." },
+        "standsLevel": { "type": "integer", "description": "Grandstand expansion level from 1 to 5." },
+        "pitchLevel": { "type": "integer", "description": "Pitch turf quality level from 1 to 4." },
+        "lightsLevel": { "type": "integer", "description": "Floodlight tower level from 1 to 4." },
+        "trainingLevel": { "type": "integer", "description": "Training complex level from 1 to 4." },
+        "commercialLevel": { "type": "integer", "description": "Commercial and park access level from 1 to 4." },
+        "sponsorTier": { "type": "integer", "description": "Active sponsor contract tier from 0 to 3." },
+        "matchesPlayed": { "type": "integer", "description": "Total simulated matches played." },
+        "matchesWon": { "type": "integer", "description": "Total simulated matches won." },
+        "goalsFor": { "type": "integer", "description": "Cumulative goals scored." },
+        "goalsAgainst": { "type": "integer", "description": "Cumulative goals conceded." },
+        "lightingMode": { "type": "string", "enum": ["DAY", "SUNSET", "NIGHT"], "description": "Preferred 3D stadium lighting preset." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of initial creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last cloud save (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "stadiumName", "clubName", "budget", "ticketPrice", "fanHappiness",
+        "leagueTier", "standsLevel", "pitchLevel", "lightsLevel", "trainingLevel",
+        "commercialLevel", "sponsorTier", "matchesPlayed", "matchesWon", "goalsFor",
+        "goalsAgainst", "lightingMode", "createdAt", "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Immutable summary of a completed simulated football match.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "opponentName": { "type": "string", "description": "Name of the rival club." },
+        "homeScore": { "type": "integer", "description": "Home goals scored." },
+        "awayScore": { "type": "integer", "description": "Away goals conceded." },
+        "attendance": { "type": "integer", "description": "Spectators inside the stadium." },
+        "revenue": { "type": "integer", "description": "Gross matchday revenue." },
+        "expenses": { "type": "integer", "description": "Operating and maintenance costs." },
+        "netProfit": { "type": "integer", "description": "Net financial result." },
+        "possession": { "type": "integer", "description": "Home ball possession percentage." },
+        "shots": { "type": "integer", "description": "Home total shots." },
+        "lightingMode": { "type": "string", "enum": ["DAY", "SUNSET", "NIGHT"], "description": "Lighting condition during the match." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of match completion (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId", "opponentName", "homeScore", "awayScore", "attendance",
+        "revenue", "expenses", "netProfit", "possession", "shots", "lightingMode", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/stadiums/{stadiumId}": {
+      "schema": { "$ref": "#/entities/StadiumSave" },
+      "description": "Stores each user's cloud-saved 3D stadium configuration and economy."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Stores historical simulated matches for each user."
+    }
+  }
+}

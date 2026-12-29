@@ -1,0 +1,6 @@
+{
+  "name": "Estadio CSIR",
+  "description": "Juego de gestión y construcción de estadio de fútbol en 3D inspirado en el Bautista Gargantini (CSIR 1913), con mejoras, economía, simulación de partidos y guardado en la nube.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

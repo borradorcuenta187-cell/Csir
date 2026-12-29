@@ -1,0 +1,135 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLightingMode(mode) {
+      return mode is string && (mode == 'DAY' || mode == 'SUNSET' || mode == 'NIGHT');
+    }
+
+    function isValidStadium(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.stadiumName is string && data.stadiumName.size() >= 1 && data.stadiumName.size() <= 50 &&
+             data.clubName is string && data.clubName.size() >= 1 && data.clubName.size() <= 40 &&
+             data.budget is int && data.budget >= 0 && data.budget <= 1000000000 &&
+             data.ticketPrice is int && data.ticketPrice >= 5 && data.ticketPrice <= 200 &&
+             data.fanHappiness is int && data.fanHappiness >= 0 && data.fanHappiness <= 100 &&
+             data.leagueTier is int && data.leagueTier >= 1 && data.leagueTier <= 5 &&
+             data.standsLevel is int && data.standsLevel >= 1 && data.standsLevel <= 5 &&
+             data.pitchLevel is int && data.pitchLevel >= 1 && data.pitchLevel <= 4 &&
+             data.lightsLevel is int && data.lightsLevel >= 1 && data.lightsLevel <= 4 &&
+             data.trainingLevel is int && data.trainingLevel >= 1 && data.trainingLevel <= 4 &&
+             data.commercialLevel is int && data.commercialLevel >= 1 && data.commercialLevel <= 4 &&
+             data.sponsorTier is int && data.sponsorTier >= 0 && data.sponsorTier <= 3 &&
+             data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 100000 &&
+             data.matchesWon is int && data.matchesWon >= 0 && data.matchesWon <= 100000 &&
+             data.goalsFor is int && data.goalsFor >= 0 && data.goalsFor <= 500000 &&
+             data.goalsAgainst is int && data.goalsAgainst >= 0 && data.goalsAgainst <= 500000 &&
+             isValidLightingMode(data.lightingMode) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMatchRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.opponentName is string && data.opponentName.size() >= 1 && data.opponentName.size() <= 50 &&
+             data.homeScore is int && data.homeScore >= 0 && data.homeScore <= 30 &&
+             data.awayScore is int && data.awayScore >= 0 && data.awayScore <= 30 &&
+             data.attendance is int && data.attendance >= 0 && data.attendance <= 100000 &&
+             data.revenue is int && data.revenue >= 0 && data.revenue <= 50000000 &&
+             data.expenses is int && data.expenses >= 0 && data.expenses <= 50000000 &&
+             data.netProfit is int && data.netProfit >= -50000000 && data.netProfit <= 50000000 &&
+             data.possession is int && data.possession >= 0 && data.possession <= 100 &&
+             data.shots is int && data.shots >= 0 && data.shots <= 100 &&
+             isValidLightingMode(data.lightingMode) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/stadiums/{stadiumId} {
+      allow get: if isOwner(userId) && isValidId(stadiumId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(stadiumId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'stadiumName', 'clubName', 'budget', 'ticketPrice',
+                         'fanHappiness', 'leagueTier', 'standsLevel', 'pitchLevel',
+                         'lightsLevel', 'trainingLevel', 'commercialLevel', 'sponsorTier',
+                         'matchesPlayed', 'matchesWon', 'goalsFor', 'goalsAgainst',
+                         'lightingMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'stadiumName', 'clubName', 'budget', 'ticketPrice',
+                         'fanHappiness', 'leagueTier', 'standsLevel', 'pitchLevel',
+                         'lightsLevel', 'trainingLevel', 'commercialLevel', 'sponsorTier',
+                         'matchesPlayed', 'matchesWon', 'goalsFor', 'goalsAgainst',
+                         'lightingMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStadium(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(stadiumId) &&
+                       isValidStadium(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'stadiumName', 'clubName', 'budget', 'ticketPrice',
+                         'fanHappiness', 'leagueTier', 'standsLevel', 'pitchLevel',
+                         'lightsLevel', 'trainingLevel', 'commercialLevel', 'sponsorTier',
+                         'matchesPlayed', 'matchesWon', 'goalsFor', 'goalsAgainst',
+                         'lightingMode', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(stadiumId);
+    }
+
+    match /users/{userId}/matches/{matchId} {
+      allow get: if isOwner(userId) && isValidId(matchId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(matchId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'opponentName', 'homeScore', 'awayScore',
+                         'attendance', 'revenue', 'expenses', 'netProfit',
+                         'possession', 'shots', 'lightingMode', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'opponentName', 'homeScore', 'awayScore',
+                         'attendance', 'revenue', 'expenses', 'netProfit',
+                         'possession', 'shots', 'lightingMode', 'createdAt'
+                       ]) &&
+                       isValidMatchRecord(incoming(), userId);
+
+      // Match history records are immutable once logged
+      allow update: if false;
+
+      allow delete: if isOwner(userId) && isValidId(matchId);
+    }
+  }
+}

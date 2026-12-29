@@ -21,8 +21,6 @@ jobs:
 
       - name: Generar debug.keystore
         run: keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Crear default_web_client_id temporal
         run: |
           mkdir -p app/src/main/res/values
           echo '<resources><string name="default_web_client_id" translatable="false">https://googleusercontent.com</string></resources>' > app/src/main/res/values/google_auth_placeholder.xml

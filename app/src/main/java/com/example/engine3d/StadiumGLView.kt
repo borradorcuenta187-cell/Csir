@@ -5,18 +5,27 @@ import android.opengl.GLSurfaceView
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.data.CameraPreset
 import com.example.game.MatchSimulationState
+import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.opengles.GL10
 
 @SuppressLint("ClickableViewAccessibility")
 @Composable
@@ -28,15 +37,64 @@ fun StadiumGLViewport(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    var glError by remember { mutableStateOf<String?>(null) }
+
     val renderer = remember(matchState, context) {
         StadiumRenderer(matchState, context.applicationContext)
     }
 
-    val glSurfaceView = remember(context, renderer) {
+    val safeRenderer = remember(renderer) {
+        object : GLSurfaceView.Renderer {
+            override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+                try {
+                    renderer.onSurfaceCreated(gl, config)
+                } catch (t: Throwable) {
+                    glError = "Error onSurfaceCreated:\n${t.stackTraceToString()}"
+                }
+            }
+
+            override fun onSurfaceChanged(gl: GL10?, width: Int, height: Int) {
+                try {
+                    renderer.onSurfaceChanged(gl, width, height)
+                } catch (t: Throwable) {
+                    glError = "Error onSurfaceChanged:\n${t.stackTraceToString()}"
+                }
+            }
+
+            override fun onDrawFrame(gl: GL10?) {
+                if (glError != null) return
+                try {
+                    renderer.onDrawFrame(gl)
+                } catch (t: Throwable) {
+                    glError = "Error onDrawFrame:\n${t.stackTraceToString()}"
+                }
+            }
+        }
+    }
+
+    if (glError != null) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .padding(24.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(
+                text = glError!!,
+                color = Color.White,
+                fontSize = 12.sp
+            )
+        }
+        return
+    }
+
+    val glSurfaceView = remember(context, safeRenderer) {
         GLSurfaceView(context).apply {
             setEGLContextClientVersion(2)
+            setEGLConfigChooser(8, 8, 8, 8, 16, 0)
             preserveEGLContextOnPause = true
-            setRenderer(renderer)
+            setRenderer(safeRenderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
 
             val scaleDetector = ScaleGestureDetector(
@@ -119,3 +177,4 @@ fun StadiumGLViewport(
         modifier = modifier
     )
 }
+

@@ -1,6 +1,8 @@
 package com.example
 
 import android.os.Bundle
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,6 +27,23 @@ import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            val stackTrace = throwable.stackTraceToString()
+            runOnUiThread {
+                val textView = TextView(this).apply {
+                    text = "ERROR DETECTADO:\n\n$stackTrace"
+                    textSize = 12f
+                    setPadding(32, 64, 32, 32)
+                    setTextIsSelectable(true)
+                }
+                val scrollView = ScrollView(this).apply {
+                    addView(textView)
+                }
+                setContentView(scrollView)
+            }
+        }
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -56,7 +75,6 @@ fun AppEntry() {
         }
     )
 
-    // Attach optional cloud sync ONLY when a Google account is signed in
     LaunchedEffect(currentUser?.uid) {
         viewModel.onAuthUserChanged(currentUser?.uid)
     }

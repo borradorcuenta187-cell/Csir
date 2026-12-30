@@ -258,6 +258,8 @@ fun StadiumGameScreen(
                 )
             }
         }
+    
+        Liga2027FloatingControls()
     }
 }
 

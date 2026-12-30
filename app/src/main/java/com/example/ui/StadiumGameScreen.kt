@@ -235,7 +235,7 @@ fun StadiumGameScreen(
                     enter = slideInVertically { it } + fadeIn(),
                     exit = slideOutVertically { it } + fadeOut()
                 ) {
-                    EconomyAndCloudPanel(
+                                     EconomyAndCloudPanel(
                         save = save,
                         matches = matches,
                         syncStatus = syncStatus,
@@ -244,4 +244,21 @@ fun StadiumGameScreen(
                         onSelectSponsor = viewModel::selectSponsor,
                         onManualSave = viewModel::manualCloudSave,
                         onConnectGoogle = {
+                            viewModel.showToast("Modo local activado: progreso guardado en el dispositivo.")
+                        },
+                        onSignOut = {
+                            viewModel.showToast("Modo local activado.")
+                        }
+                    )
+                }
+
+                FloatingGameBottomBar(
+                    activeTab = activeTab,
+                    onSelectTab = viewModel::selectTab
+                )
+            }
+        }
+    }
+}
+
 

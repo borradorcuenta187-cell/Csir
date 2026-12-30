@@ -46,8 +46,7 @@ fun AppEntry() {
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val db = FirebaseFirestore.getInstance()
                 StadiumViewModel(
                     repository = StadiumRepository(db),
                     localStorage = LocalStadiumStorage(app),

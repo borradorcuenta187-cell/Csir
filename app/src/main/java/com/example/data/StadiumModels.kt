@@ -212,44 +212,17 @@ object StadiumEconomy {
         SponsorOffer(3, "Banco Libertadores", 90_000L, 72, 0xFFF5B700)
     )
 
-    val opponents: List<OpponentClub> = listOf(
+    val opponents: List<OpponentClub> = Liga2027Data.clubs.mapIndexed { idx, club ->
         OpponentClub(
-            name = "Godoy Cruz Antonio Tomba",
-            shortCode = "GCAT",
-            rating = 68,
-            primaryColor = 0xFF0077CC.toInt(),
-            secondaryColor = 0xFFFFFFFF.toInt(),
-            striped = true,
-            shortsColor = 0xFFFFFFFF.toInt()
-        ),
-        OpponentClub(
-            name = "Gimnasia y Esgrima de Mendoza",
-            shortCode = "GYE",
-            rating = 64,
-            primaryColor = 0xFF14181F.toInt(),
-            secondaryColor = 0xFFFFFFFF.toInt(),
-            striped = true,
-            shortsColor = 0xFF14181F.toInt()
-        ),
-        OpponentClub(
-            name = "Deportivo Maipú",
-            shortCode = "CDM",
-            rating = 61,
-            primaryColor = 0xFFD92B2B.toInt(),
-            secondaryColor = 0xFFFFFFFF.toInt(),
-            striped = true,
-            shortsColor = 0xFFFFFFFF.toInt()
-        ),
-        OpponentClub(
-            name = "Huracán Las Heras",
-            shortCode = "HLH",
-            rating = 58,
-            primaryColor = 0xFFFFFFFF.toInt(),
-            secondaryColor = 0xFFDC2626.toInt(),
-            striped = false,
-            shortsColor = 0xFFDC2626.toInt()
+            name = club.name,
+            shortCode = club.shortName,
+            rating = 66 + ((idx * 7) % 19),
+            primaryColor = club.primaryHex.toInt(),
+            secondaryColor = club.secondaryHex.toInt(),
+            striped = (idx % 2 == 0),
+            shortsColor = club.secondaryHex.toInt()
         )
-    )
+    }
 
     fun capacity(save: StadiumSave): Int = when (save.standsLevel.toInt()) {
         1 -> 14_500

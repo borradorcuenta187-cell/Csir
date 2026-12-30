@@ -1,8 +1,10 @@
 package com.example
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
-import android.widget.ScrollView
-import android.widget.TextView
+import android.os.Environment
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,24 +26,24 @@ import com.example.viewmodel.StadiumViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             val stackTrace = throwable.stackTraceToString()
-            runOnUiThread {
-                val textView = TextView(this).apply {
-                    text = "ERROR DETECTADO:\n\n$stackTrace"
-                    textSize = 12f
-                    setPadding(32, 64, 32, 32)
-                    setTextIsSelectable(true)
-                }
-                val scrollView = ScrollView(this).apply {
-                    addView(textView)
-                }
-                setContentView(scrollView)
-            }
+            try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("CrashLog", stackTrace))
+            } catch (_: Exception) {}
+
+            try {
+                val file = File(getExternalFilesDir(null), "error_juego.txt")
+                file.writeText(stackTrace)
+            } catch (_: Exception) {}
+
+            defaultHandler?.uncaughtException(thread, throwable)
         }
 
         super.onCreate(savedInstanceState)

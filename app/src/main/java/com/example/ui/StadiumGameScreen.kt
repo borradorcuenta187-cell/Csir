@@ -26,17 +26,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.auth.onGoogleSignInClicked
-import com.example.auth.signOutWithCleanup
 import com.example.data.StadiumSave
 import com.example.data.UiState
 import com.example.engine3d.StadiumGLViewport
@@ -54,10 +48,6 @@ fun StadiumGameScreen(
     viewModel: StadiumViewModel,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
-
     val stadiumState by viewModel.stadiumState.collectAsStateWithLifecycle()
     val matches by viewModel.matchesState.collectAsStateWithLifecycle()
     val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
@@ -76,7 +66,6 @@ fun StadiumGameScreen(
         }
     }
 
-    // System back button returns from sub-tabs or live match to the stadium overview
     BackHandler(enabled = activeTab != GameTab.STADIUM || matchHud.phase != MatchPhase.IDLE) {
         if (matchHud.phase != MatchPhase.IDLE) {
             viewModel.exitMatchToStadium()
@@ -95,7 +84,6 @@ fun StadiumGameScreen(
             .fillMaxSize()
             .background(LepraNavyDeep)
     ) {
-        // FULL-BLEED REAL-TIME 3D STADIUM VIEWPORT
         StadiumGLViewport(
             spec = renderSpec,
             matchState = viewModel.matchSimulation,
@@ -103,7 +91,6 @@ fun StadiumGameScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        // TOP HUD
         if (isLiveMatch) {
             LiveMatchTopScoreboard(
                 hud = matchHud,
@@ -130,7 +117,6 @@ fun StadiumGameScreen(
             )
         }
 
-        // BIG CHANCE INTERACTIVE SHOT OVERLAY
         AnimatedVisibility(
             visible = matchHud.phase == MatchPhase.BIG_CHANCE,
             enter = fadeIn() + slideInVertically { it / 2 },
@@ -143,7 +129,6 @@ fun StadiumGameScreen(
             )
         }
 
-        // ANIMATED "¡GOL!" CELEBRATION BANNER
         AnimatedVisibility(
             visible = matchHud.phase == MatchPhase.GOAL_CELEBRATION,
             enter = scaleIn(
@@ -159,7 +144,6 @@ fun StadiumGameScreen(
             GoalCelebrationBanner(hud = matchHud)
         }
 
-        // FULL-TIME SUMMARY CARD
         AnimatedVisibility(
             visible = matchHud.phase == MatchPhase.FULL_TIME,
             enter = fadeIn() + slideInVertically { it / 3 },
@@ -173,7 +157,6 @@ fun StadiumGameScreen(
             )
         }
 
-        // TRANSIENT FEEDBACK PILL
         AnimatedVisibility(
             visible = toastMessage != null,
             enter = fadeIn() + slideInVertically { -it },
@@ -199,7 +182,6 @@ fun StadiumGameScreen(
             }
         }
 
-        // BOTTOM CONTROLS
         if (isLiveMatch) {
             LiveMatchTouchControls(
                 hud = matchHud,
@@ -262,32 +244,4 @@ fun StadiumGameScreen(
                         onSelectSponsor = viewModel::selectSponsor,
                         onManualSave = viewModel::manualCloudSave,
                         onConnectGoogle = {
-                            onGoogleSignInClicked(
-                                context = context,
-                                credentialManager = credentialManager,
-                                scope = scope,
-                                onAuthSuccess = {
-                                    viewModel.showToast("¡Nube conectada! Progreso sincronizado.")
-                                },
-                                onAuthError = { err ->
-                                    viewModel.showToast(err)
-                                }
-                            )
-                        },
-                        onSignOut = {
-                            viewModel.stopCloudListeners()
-                            signOutWithCleanup(credentialManager, scope) {
-                                viewModel.showToast("Modo local activado.")
-                            }
-                        }
-                    )
-                }
 
-                FloatingGameBottomBar(
-                    activeTab = activeTab,
-                    onSelectTab = viewModel::selectTab
-                )
-            }
-        }
-    }
-}

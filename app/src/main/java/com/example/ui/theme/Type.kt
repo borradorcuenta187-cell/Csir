@@ -2,28 +2,13 @@ package com.example.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.example.R
 
-val OswaldDisplayFont = FontFamily(
-    Font(R.font.oswald, FontWeight.Normal),
-    Font(R.font.oswald, FontWeight.Bold)
-)
-
-val JakartaBodyFont = FontFamily(
-    Font(R.font.plus_jakarta_sans, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans, FontWeight.Bold)
-)
-
-val JetBrainsMonoFont = FontFamily(
-    Font(R.font.jetbrains_mono, FontWeight.Normal),
-    Font(R.font.jetbrains_mono, FontWeight.Bold)
-)
+val OswaldDisplayFont = FontFamily.SansSerif
+val JakartaBodyFont = FontFamily.SansSerif
+val JetBrainsMonoFont = FontFamily.Monospace
 
 val Typography = Typography(
     displayLarge = TextStyle(
@@ -91,3 +76,4 @@ val Typography = Typography(
         lineHeight = 13.sp
     )
 )
+
